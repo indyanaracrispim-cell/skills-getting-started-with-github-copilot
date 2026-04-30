@@ -57,39 +57,20 @@ document.addEventListener("DOMContentLoaded", () => {
           <p><strong>Schedule:</strong> ${details.schedule}</p>
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
           <p><strong>Current Participants:</strong></p>
+          <ul class="participants-list">
+            ${details.participants.length === 0 ? '<li class="no-participants">No participants yet.</li>' : details.participants.map(email => `<li class="participant-item"><span class="participant-email">${email}</span><button type="button" class="participant-delete" title="Remove ${email}">✕</button></li>`).join('')}
+          </ul>
         `;
 
-        const participantsList = document.createElement("ul");
-        participantsList.className = "participants-list";
-
-        if (details.participants.length === 0) {
-          const emptyItem = document.createElement("li");
-          emptyItem.className = "no-participants";
-          emptyItem.textContent = "No participants yet.";
-          participantsList.appendChild(emptyItem);
-        } else {
-          details.participants.forEach((email) => {
-            const participantItem = document.createElement("li");
-            participantItem.className = "participant-item";
-
-            const participantEmail = document.createElement("span");
-            participantEmail.className = "participant-email";
-            participantEmail.textContent = email;
-
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.className = "participant-delete";
-            deleteButton.title = `Remove ${email}`;
-            deleteButton.textContent = "✕";
-            deleteButton.addEventListener("click", () => removeParticipant(name, email));
-
-            participantItem.appendChild(participantEmail);
-            participantItem.appendChild(deleteButton);
-            participantsList.appendChild(participantItem);
+        // Add event listeners for delete buttons
+        const deleteButtons = activityCard.querySelectorAll('.participant-delete');
+        deleteButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            const email = button.previousElementSibling.textContent;
+            removeParticipant(name, email);
           });
-        }
+        });
 
-        activityCard.appendChild(participantsList);
         activitiesList.appendChild(activityCard);
 
         // Add option to select dropdown
